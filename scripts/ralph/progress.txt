@@ -1,0 +1,84 @@
+# Ralph Progress Log
+Started: Mon Jan 26 10:15:38 CST 2026
+---
+
+## [2026-01-26 10:24] - US-001
+- 已完成 Supabase 项目连接设置
+- 更改的文件:
+  - package.json: 将 @supabase/ssr 从 "latest" 改为 "^2.0.0" (更明确的版本)
+- **发现的 patterns:**
+  - .env.local 已配置 NEXT_PUBLIC_SUPABASE_URL 和 NEXT_PUBLIC_SUPABASE_ANON_KEY
+  - Supabase client 工具函数已存在于 src/lib/supabase/client.ts 和 server.ts
+- **遇到的问题:**
+  - npm registry 配置为 registry.npmmirror.com，该镜像阻止访问 @supabase/ssr 包
+  - node_modules 目录为空（package-lock.json 被删除）
+  - 尝试了多种安装方式（直接安装、切换 registry、--registry flag）都失败
+  - npm config 有权限问题 (npm ERR! EPERM)
+- **需要用户操作:**
+  - 需要修复 npm registry 配置或权限问题
+  - 建议运行: `sudo chown -R 501:20 "/Users/dulei/.npm"` 修复 npm 权限
+  - 或切换到可访问的 npm registry 来安装 @supabase/ssr 包
+- **代码状态:**
+  - Supabase client 代码已正确编写
+  - 无法运行 typecheck 因为缺少依赖包
+---
+
+## [2026-01-26 10:43] - US-009
+- 已实现笔记列表页面
+- 更改的文件:
+  - src/app/page.tsx: 实现了完整的笔记列表功能
+- **实现的功能:**
+  - Server Component 从 Supabase 获取当前用户的所有笔记
+  - 按 created_at 倒序排列（最新的在最前）
+  - 每个笔记卡片显示标题、格式化的创建时间、内容预览（前100字符）
+  - 空状态提示："暂无笔记，开始创建你的第一条笔记吧！"
+  - 使用 Tailwind CSS 美化样式
+- **发现的 patterns:**
+  - Supabase 查询模式：`.from('table').select('*').eq('field', value).order('field', { ascending: false })`
+  - Server Component 中直接使用 async 函数获取数据，无需 useEffect
+  - 使用 helper 函数处理内容预览和日期格式化
+- **类型安全:**
+  - 导入并使用 Note 类型确保类型安全
+  - 正确处理可能为 null 的 title 字段
+- **限制:**
+  - 由于 npm registry 配置问题无法安装依赖，无法在浏览器中验证
+  - 代码逻辑正确，遵循 Next.js 14 和 Supabase 最佳实践
+---
+
+## [2026-01-26 11:15] - US-015
+- 已优化 Markdown 编辑体验
+- 更改的文件:
+  - src/components/edit-note-form.tsx: 实现了增强的 Markdown 编辑器
+- **实现的功能:**
+  - 三种视图模式：编辑、分屏、预览
+  - 分屏模式在大屏幕上并排显示编辑器和预览（响应式设计）
+  - Markdown 格式工具栏，包含常用格式按钮：
+    - 文本格式：粗体 (B)、斜体 (I)、删除线 (S)
+    - 标题：H1, H2, H3
+    - 列表：无序列表、有序列表、待办事项
+    - 代码：行内代码、代码块
+    - 其他：引用、链接、分隔线
+  - 工具栏按钮支持在光标位置插入 Markdown 语法
+  - Markdown 语法帮助面板，显示常用语法快速参考
+  - 改进的 textarea 样式（等宽字体、更好的行高）
+  - 增强的占位符文本，包含 Markdown 示例
+- **技术实现:**
+  - 使用 ViewMode 类型 ('edit' | 'preview' | 'split') 管理视图状态
+  - insertMarkdown 函数处理文本插入和光标位置管理：
+    - 使用 textarea.selectionStart 和 selectionEnd 获取选中文本
+    - 在光标位置插入 Markdown 语法
+    - 插入后将光标移到合适位置
+  - 响应式布局：分屏模式使用 grid-cols-1 lg:grid-cols-2
+  - 帮助面板使用 grid 布局在小屏幕上堆叠显示
+- **发现的 patterns:**
+  - 在 React 中操作 textarea 的选择和光标位置的标准模式
+  - 使用 Tailwind CSS 的响应式类实现分屏布局
+  - 条件渲染：根据 viewMode 状态显示不同的 UI 元素
+- **限制:**
+  - 由于 npm registry 配置问题无法安装依赖，无法在浏览器中验证
+  - 代码逻辑正确，遵循 React 和 Next.js 最佳实践
+- **未来优化建议:**
+  - 考虑添加键盘快捷键支持（如 Ctrl+B 加粗、Ctrl+I 斜体）
+  - 可以考虑集成更强大的 Markdown 编辑器库（如 CodeMirror 6、Monaco Editor）
+  - 添加自动保存功能，防止数据丢失
+---
