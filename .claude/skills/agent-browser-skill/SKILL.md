@@ -85,7 +85,6 @@ agent-browser is checked @e1      # Check if checked
 
 ### Screenshots 截图
 ```bash
-agent-browser screenshot path.png              # 可能报错：selector Expected string, received null
 agent-browser screenshot body path.png         # 推荐：整页截图并保存到 path.png（body 表示整页）
 agent-browser screenshot --full path.png      # 整页截图（仅视口用 screenshot body path.png）
 ```

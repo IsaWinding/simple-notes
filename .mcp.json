@@ -7,13 +7,13 @@
                 "@upstash/context7-mcp@latest"
             ]
         },
-        "chrome-devtools": {
+        "postgresql-mcp": {
             "command": "npx",
             "args": [
-                "-y",
-                "chrome-devtools-mcp@latest"
-            ],
-            "env": {}
+                "@henkey/postgres-mcp-server",
+                "--connection-string",
+                "postgresql://postgres:postgres@host.docker.internal:5432/auto_coding"
+            ]
         }
     }
 }
