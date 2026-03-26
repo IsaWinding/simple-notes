@@ -13,10 +13,6 @@ from pathlib import Path
 MAX_ITERATIONS = 50
 TIMEOUT_SECONDS = 10 * 60
 
-# API 配置
-ANTHROPIC_BASE_URL = os.getenv("ANTHROPIC_BASE_URL", "https://open.bigmodel.cn/api/anthropic")
-ANTHROPIC_AUTH_TOKEN = os.getenv("ANTHROPIC_AUTH_TOKEN", "92ce0d597df94ee589525c6c1d787b2c.DxriLwaBLe2pFobw")
-
 # 目录配置
 SCRIPT_DIR = Path(__file__).parent.resolve()
 PROJECT_ROOT = SCRIPT_DIR.parent.parent
@@ -38,8 +34,6 @@ def run_iteration(iteration: int) -> bool:
     cmd = [
         "docker", "sandbox", "run",
         "--workspace", str(PROJECT_ROOT),
-        "-e", f"ANTHROPIC_BASE_URL={ANTHROPIC_BASE_URL}",
-        "-e", f"ANTHROPIC_AUTH_TOKEN={ANTHROPIC_AUTH_TOKEN}",
         "claude", "--print", prompt
     ]
     

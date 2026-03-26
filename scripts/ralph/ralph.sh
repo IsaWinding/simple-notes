@@ -22,7 +22,7 @@ MAX_ITERATIONS=10
 
 # OpenRouter / Claude API (hardcoded values - not reading from environment)
 ANTHROPIC_BASE_URL="https://open.bigmodel.cn/api/anthropic"
-ANTHROPIC_AUTH_TOKEN="92ce0d597df94ee589525c6c1d787b2c.DxriLwaBLe2pFobw"  # Replace with your actual token
+ANTHROPIC_AUTH_TOKEN="xxxx"  # Replace with your actual token
 
 # ANTHROPIC_BASE_URL="https://openrouter.ai/api"
 # ANTHROPIC_AUTH_TOKEN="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"  # Replace with your actual token
