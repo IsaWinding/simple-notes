@@ -30,11 +30,9 @@ def run_iteration(iteration: int) -> bool:
     # 读取指令
     prompt = CLAUDE_INSTRUCTION_FILE.read_text()
     
-    # 构建 docker 命令
+    # 构建 claude 命令
     cmd = [
-        "docker", "sandbox", "run",
-        "--workspace", str(PROJECT_ROOT),
-        "claude", "--print", prompt
+        "claude", "--print", "--dangerously-skip-permissions", prompt
     ]
     
     try:
@@ -43,7 +41,8 @@ def run_iteration(iteration: int) -> bool:
             ["script", "-q", "/dev/null"] + cmd,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            text=True
+            text=True,
+            cwd=str(PROJECT_ROOT)
         )
         
         # 记录开始时间

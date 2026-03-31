@@ -34,7 +34,9 @@ description: "将 PRD 转换为 prd.json 格式，供 Ralph 自主 agent 系统�
       ],
       "priority": 1,
       "passes": false,
-      "notes": ""
+      "notes": "",
+      "retryCount": 0,
+      "blocked": false
     }
   ]
 }
@@ -120,7 +122,7 @@ Frontend stories 在视觉验证之前不算完成。Ralph 将使用 agent-brows
 1. **每个 user story 成为一个 JSON 条目**
 2. **IDs**：顺序（US-001、US-002 等）
 3. **Priority**：基于依赖顺序，然后是文档顺序
-4. **所有 stories**：`passes: false` 和空的 `notes`
+4. **所有 stories**：`passes: false`、空的 `notes`、`retryCount: 0`、`blocked: false`
 5. **branchName**：从功能名称派生，kebab-case，前缀为 `ralph/`
 6. **始终添加**："Typecheck passes" 到每个 story 的 acceptance criteria
 
@@ -178,7 +180,9 @@ Add ability to mark tasks with different statuses.
       ],
       "priority": 1,
       "passes": false,
-      "notes": ""
+      "notes": "",
+      "retryCount": 0,
+      "blocked": false
     },
     {
       "id": "US-002",
@@ -192,7 +196,9 @@ Add ability to mark tasks with different statuses.
       ],
       "priority": 2,
       "passes": false,
-      "notes": ""
+      "notes": "",
+      "retryCount": 0,
+      "blocked": false
     },
     {
       "id": "US-003",
@@ -207,7 +213,9 @@ Add ability to mark tasks with different statuses.
       ],
       "priority": 3,
       "passes": false,
-      "notes": ""
+      "notes": "",
+      "retryCount": 0,
+      "blocked": false
     },
     {
       "id": "US-004",
@@ -221,7 +229,9 @@ Add ability to mark tasks with different statuses.
       ],
       "priority": 4,
       "passes": false,
-      "notes": ""
+      "notes": "",
+      "retryCount": 0,
+      "blocked": false
     }
   ]
 }
@@ -255,3 +265,36 @@ Add ability to mark tasks with different statuses.
 - [ ] UI stories 有 "Verify in browser using agent-browser" 作为标准
 - [ ] Acceptance criteria 是可验证的（不模糊）
 - [ ] 没有 story 依赖于后面的 story
+- [ ] 每个 story 包含 `retryCount: 0` 和 `blocked: false` 字段
+
+---
+
+## 写入后：JSON 自动修复与验证（必须执行）
+
+**每次写入 prd.json 之后，必须立即运行修复脚本**，以防止 LLM 输出中的未转义引号、多余逗号等问题导致解析失败。
+
+### 执行步骤
+
+```bash
+python3 .claude/skills/ralph/scripts/repair_prd_json.py
+```
+
+脚本接受可选的路径参数（默认为 `scripts/ralph/prd.json`）：
+
+```bash
+# 指定自定义路径
+python3 .claude/skills/ralph/scripts/repair_prd_json.py path/to/prd.json
+```
+
+脚本会自动安装 `json-repair`（若未安装），修复文件后覆盖写回，并打印结果。
+
+### 脚本位置
+
+`.claude/skills/ralph/scripts/repair_prd_json.py`
+
+### 说明
+
+- `json-repair` 自动修复 LLM 生成 JSON 的常见问题：未转义内嵌双引号、多余逗号、括号不匹配等
+- `ensure_ascii=False` 保留中文字符，不转成 `\uXXXX` 转义序列
+- 修复后再做一次 `json.loads()` 二次验证，确保结果绝对合法
+- 修复失败则报错退出，不覆盖原文件
