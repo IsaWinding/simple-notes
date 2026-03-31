@@ -15,6 +15,7 @@ SCRIPT_DIR = Path(__file__).parent.resolve()
 PRD_FILE = SCRIPT_DIR / "prd.json"
 PROGRESS_FILE = SCRIPT_DIR / "progress.txt"
 HTML_FILE = SCRIPT_DIR / "dashboard.html"
+PIXEL_HTML_FILE = SCRIPT_DIR / "dashboard-p.html"
 
 _state: dict = {
     "iteration": 0,
@@ -47,10 +48,12 @@ def _build_api_response() -> dict:
     elapsed = int(time.time() - s["started_at"]) if s["started_at"] else 0
 
     project = ""
+    branch_name = ""
     stories = []
     try:
         prd = json.loads(PRD_FILE.read_text(encoding="utf-8"))
         project = prd.get("project", "")
+        branch_name = prd.get("branchName", "")
         stories = prd.get("userStories", [])
     except Exception:
         pass
@@ -71,6 +74,7 @@ def _build_api_response() -> dict:
             "elapsed": elapsed,
         },
         "project": project,
+        "branchName": branch_name,
         "stories": stories,
         "logs": logs,
     }
@@ -92,6 +96,21 @@ class _Handler(BaseHTTPRequestHandler):
         elif path in ("/", "/index.html"):
             try:
                 html = HTML_FILE.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(html)))
+                self.end_headers()
+                self.wfile.write(html)
+            except Exception as e:
+                msg = str(e).encode()
+                self.send_response(500)
+                self.send_header("Content-Length", str(len(msg)))
+                self.end_headers()
+                self.wfile.write(msg)
+
+        elif path in ("/p", "/p.html"):
+            try:
+                html = PIXEL_HTML_FILE.read_bytes()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(html)))
