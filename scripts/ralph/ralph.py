@@ -158,9 +158,23 @@ def all_stories_resolved() -> bool:
         return False
 
 
+def format_duration(seconds: float) -> str:
+    """将秒数格式化为易读的时间字符串"""
+    h = int(seconds // 3600)
+    m = int((seconds % 3600) // 60)
+    s = int(seconds % 60)
+    if h > 0:
+        return f"{h}小时 {m}分钟 {s}秒"
+    elif m > 0:
+        return f"{m}分钟 {s}秒"
+    else:
+        return f"{s}秒"
+
+
 def main():
     """主函数"""
     print(f"启动 Ralph - 最大迭代次数: {MAX_ITERATIONS}")
+    total_start_time = time.time()
 
     dashboard.start(max_iterations=MAX_ITERATIONS)
 
@@ -186,14 +200,20 @@ def main():
             dashboard.set_state(phase="idle")
             if all_stories_resolved():
                 dashboard.set_state(phase="done")
+                elapsed = time.time() - total_start_time
                 print("✅ 所有任务已完成或已标记为 BLOCKED!")
+                print(f"⏱️  总运行时间: {format_duration(elapsed)}")
                 sys.exit(0)
 
         except KeyboardInterrupt:
-            print("\n\n⚠️  用户中断")
+            elapsed = time.time() - total_start_time
+            print(f"\n\n⚠️  用户中断")
+            print(f"⏱️  总运行时间: {format_duration(elapsed)}")
             sys.exit(130)
 
+    elapsed = time.time() - total_start_time
     print(f"\n已达到最大迭代次数 ({MAX_ITERATIONS})")
+    print(f"⏱️  总运行时间: {format_duration(elapsed)}")
     sys.exit(1)
 
 
